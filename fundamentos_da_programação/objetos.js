@@ -1,4 +1,4 @@
-// Criando o objeto 'celular'
+
 const celular = {
     marca: "Samsung",
     preco: 2500,
