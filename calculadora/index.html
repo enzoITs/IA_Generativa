@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de IMC</title>
+    <style>
+        /* Variáveis de Cor - Tema Claro (Padrão) */
+        :root {
+            --primary-color: #2563eb;
+            --background-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --highlight-bg: #eff6ff;
+            
+            /* Cores de status */
+            --status-normal: #16a34a;
+            --status-alerta: #eab308;
+            --status-perigo: #dc2626;
+        }
+
+        /* Variáveis de Cor - Tema Escuro */
+        [data-theme="dark"] {
+            --primary-color: #3b82f6;
+            --background-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --highlight-bg: #0f172a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .card-imc {
+            background-color: var(--card-bg);
+            max-width: 420px;
+            width: 100%;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Layout do Topo com o Botão de Tema */
+        header .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            color: var(--text-main);
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Botão de Alternar Tema */
+        .theme-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-btn:hover {
+            background-color: var(--highlight-bg);
+            transform: scale(1.05);
+        }
+
+        .inputs-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .input-group input {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            background-color: transparent;
+            color: var(--text-main);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .resultado-container {
+            text-align: center;
+            padding: 1.5rem;
+            background-color: var(--highlight-bg);
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        #resultado-valor {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: block;
+            margin-top: 0.5rem;
+        }
+
+        #resultado-texto {
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .tabela-referencia h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+
+        .tabela-referencia ul {
+            list-style: none;
+        }
+
+        .tabela-referencia li {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .tabela-referencia li:last-child {
+            border-bottom: none;
+        }
+
+        .tabela-referencia li.ativo {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            font-weight: bold;
+            border-radius: 6px;
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="card-imc">
+        <header>
+            <div class="header-top">
+                <h1>Calculadora de IMC</h1>
+                <button id="theme-toggle" class="theme-btn" aria-label="Alternar tema">🌙</button>
+            </div>
+            <p>Descubra seu Índice de Massa Corporal instantaneamente.</p>
+        </header>
+
+        <section class="inputs-container">
+            <div class="input-group">
+                <label for="peso">Peso (kg)</label>
+                <input type="number" id="peso" placeholder="Ex: 70.5" step="0.1" min="10" max="300" autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label for="altura">Altura (m)</label>
+                <input type="number" id="altura" placeholder="Ex: 1.75" step="0.01" min="0.5" max="3.0" autocomplete="off">
+            </div>
+        </section>
+
+        <section class="resultado-container">
+            <h2>Seu IMC é: <span id="resultado-valor">--</span></h2>
+            <p id="resultado-texto">Preencha os campos acima para calcular.</p>
+        </section>
+
+        <section class="tabela-referencia">
+            <h3>Classificação da OMS</h3>
+            <ul>
+                <li data-range="abaixo">Menos de 18.5 <span>Abaixo do peso</span></li>
+                <li data-range="normal">18.5 - 24.9 <span>Peso normal</span></li>
+                <li data-range="sobrepeso">25.0 - 29.9 <span>Sobrepeso</span></li>
+                <li data-range="obesidade1">30.0 - 34.9 <span>Obesidade Grau I</span></li>
+                <li data-range="obesidade2">35.0 - 39.9 <span>Obesidade Grau II</span></li>
+                <li data-range="obesidade3">Acima de 40 <span>Obesidade Grau III</span></li>
+            </ul>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputPeso = document.getElementById('peso');
+            const inputAltura = document.getElementById('altura');
+            const displayValor = document.getElementById('resultado-valor');
+            const displayTexto = document.getElementById('resultado-texto');
+            const itensTabela = document.querySelectorAll('.tabela-referencia li');
+            const themeToggle = document.getElementById('theme-toggle');
+
+            // --- LÓGICA DO TEMA (DARK/LIGHT MODE) ---
+            const alternarTema = (inicializar = false) => {
+                const temaAtual = document.documentElement.getAttribute('data-theme');
+                let novoTema = 'light';
+
+                if (inicializar) {
+                    // Verifica localStorage ou preferência do sistema
+                    const salvo = localStorage.getItem('theme');
+                    const prefereEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    novoTema = salvo || (prefereEscuro ? 'dark' : 'light');
+                } else {
+                    novoTema = temaAtual === 'dark' ? 'light' : 'dark';
+                }
+
+                if (novoTema === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    themeToggle.textContent = '☀️';
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                    themeToggle.textContent = '🌙';
+                }
+
+                if (!inicializar) localStorage.setItem('theme', novoTema);
+            };
+
+            // Inicializa o tema correto ao carregar a página
+            alternarTema(true);
+            themeToggle.addEventListener('click', () => alternarTema(false));
+
+
+            // --- LÓGICA DO CÁLCULO DO IMC ---
+            const calcularIMC = () => {
+                const peso = parseFloat(inputPeso.value.replace(',', '.'));
+                let altura = parseFloat(inputAltura.value.replace(',', '.'));
+
+                if (!peso || !altura || peso <= 0 || altura <= 0) {
+                    limparResultado();
+                    return;
+                }
+
+                if (altura > 3) {
+                    altura = altura / 100; // Trata conversão caso digitem em cm (ex: 175)
+                }
+
+                const imc = peso / (altura * altura);
+                atualizarInterface(imc);
+            };
+
+            const atualizarInterface = (imc) => {
+                const imcFormatado = imc.toFixed(1);
+                displayValor.textContent = imcFormatado;
+
+                let classificacao = '';
+                let idCategoria = '';
+                let cor = '';
+
+                if (imc < 18.5) {
+                    classificacao = 'Abaixo do peso';
+                    idCategoria = 'abaixo';
+                    cor = 'var(--status-alerta)';
+                } else if (imc >= 18.5 && imc < 25) {
+                    classificacao = 'Peso normal';
+                    idCategoria = 'normal';
+                    cor = 'var(--status-normal)';
+                } else if (imc >= 25 && imc < 30) {
+                    classificacao = 'Sobrepeso';
+                    idCategoria = 'sobrepeso';
+                    cor = 'var(--status-alerta)';
+                } else if (imc >= 30 && imc < 35) {
+                    classificacao = 'Obesidade Grau I';
+                    idCategoria = 'obesidade1';
+                    cor = 'var(--status-perigo)';
+                } else if (imc >= 35 && imc < 40) {
+                    classificacao = 'Obesidade Grau II';
+                    idCategoria = 'obesidade2';
+                    cor = 'var(--status-perigo)';
+                } else {
+                    classificacao = 'Obesidade Grau III';
+                    idCategoria = 'obesidade3';
+                    cor = 'var(--status-perigo)';
+                }
+
+                displayTexto.textContent = classificacao;
+                displayValor.style.color = cor;
+
+                destacarLinhaTabela(idCategoria);
+            };
+
+            const destacarLinhaTabela = (idCategoria) => {
+                itensTabela.forEach(item => item.classList.remove('ativo'));
+                const linhaAtiva = document.querySelector(`.tabela-referencia li[data-range="${idCategoria}"]`);
+                if (linhaAtiva) {
+                    linhaAtiva.classList.add('ativo');
+                }
+            };
+
+            const limparResultado = () => {
+                displayValor.textContent = '--';
+                displayTexto.textContent = 'Preencha os campos acima para calcular.';
+                displayValor.style.color = 'var(--primary-color)';
+                itensTabela.forEach(item => item.classList.remove('ativo'));
+            };
+
+            inputPeso.addEventListener('input', calcularIMC);
+            inputAltura.addEventListener('input', calcularIMC);
+        });
+    </script>
+</body>
+</html>
