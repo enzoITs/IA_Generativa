@@ -336,8 +336,39 @@
                 itensTabela.forEach(item => item.classList.remove('ativo'));
             };
 
-            inputPeso.addEventListener('input', calcularIMC);
-            inputAltura.addEventListener('input', calcularIMC);
+            const STORAGE_KEYS = {
+                peso: 'imc:peso',
+                altura: 'imc:altura'
+            };
+
+            const salvarCampos = () => {
+                localStorage.setItem(STORAGE_KEYS.peso, inputPeso.value);
+                localStorage.setItem(STORAGE_KEYS.altura, inputAltura.value);
+            };
+
+            const carregarCampos = () => {
+                const pesoSalvo = localStorage.getItem(STORAGE_KEYS.peso);
+                const alturaSalva = localStorage.getItem(STORAGE_KEYS.altura);
+
+                if (pesoSalvo !== null) inputPeso.value = pesoSalvo;
+                if (alturaSalva !== null) inputAltura.value = alturaSalva;
+
+                // Recalcula se houver dados suficientes
+                calcularIMC();
+            };
+
+            inputPeso.addEventListener('input', () => {
+                calcularIMC();
+                salvarCampos();
+            });
+
+            inputAltura.addEventListener('input', () => {
+                calcularIMC();
+                salvarCampos();
+            });
+
+            // Restaura valores salvos ao abrir a página
+            carregarCampos();
         });
     </script>
 </body>
